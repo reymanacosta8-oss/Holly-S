@@ -1,1 +1,120 @@
 
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holy Smokes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050913;color:white;font-family:Arial,sans-serif;padding:16px 16px 100px}
+header{text-align:center;padding:20px 0}
+.logo{width:100%;max-width:340px;border-radius:18px;filter:drop-shadow(0 0 12px #008cff55)}
+.subtitle{color:#00c8ff;letter-spacing:5px;font-size:12px;margin:12px}
+input{width:100%;padding:16px;border:1px solid #008cff;border-radius:14px;background:#101a2a;color:white;font-size:16px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:20px 0}
+button{background:#101a2a;color:white;border:1px solid #23557a;border-radius:12px;padding:12px;white-space:nowrap;cursor:pointer}
+.active{background:#00baff;color:black;box-shadow:0 0 15px #008cff88}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#17263c,#080e19);border:1px solid #19517d;border-radius:18px;padding:15px}
+.picture{font-size:65px;text-align:center;padding:25px 0}
+.card h3{font-size:15px}
+.card p{color:#829ab7;font-size:12px}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#080f1c;border-top:1px solid #008cff;display:flex;justify-content:space-around;padding:20px 5px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+nav button{border:0;background:transparent;color:#00baff;padding:6px}
+#message{text-align:center;color:#91a9bf;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<img class="logo" src="D6052B1B-1DA8-4F3F-9992-58208DB03274.png" alt="Holy Smokes">
+<div class="subtitle">MIAMI SPRINGS</div>
+</header>
+
+<input id="search" placeholder="Buscar productos..." oninput="render()">
+
+<div class="categories" id="categories"></div>
+<div class="products" id="products"></div>
+<div id="message"></div>
+
+<nav>
+<button onclick="shop()">⌂ Shop</button>
+<button onclick="page('Bag')">▢ Bag</button>
+<button onclick="page('Orders')">☷ Orders</button>
+<button onclick="page('Account')">◎ Account</button>
+</nav>
+
+<script>
+const categories=[
+"All",
+"Natural",
+"Electrónico",
+"Bebidas",
+"Accesorios",
+"Esenciales"
+];
+
+const products=[
+["Planta ornamental","Natural","🌿"],
+["Cable USB","Electrónico","🔌"],
+["Agua mineral","Bebidas","💧"],
+["Llavero","Accesorios","🔑"],
+["Libreta","Esenciales","📓"],
+["Lámpara LED","Electrónico","💡"],
+["Bebida energética","Bebidas","🥤"],
+["Gorra negra","Accesorios","🧢"],
+["Botella reutilizable","Esenciales","🧴"],
+["Jabón vegetal","Natural","🪴"]
+];
+
+let selected="All";
+
+function render(){
+document.getElementById("message").textContent="";
+
+document.getElementById("categories").innerHTML=
+categories.map(c=>`
+<button class="${selected===c?'active':''}"
+onclick="selected='${c}';render()">
+${c}
+</button>`).join("");
+
+const search=document.getElementById("search").value.toLowerCase();
+
+const filtered=products.filter(p=>
+(selected==="All"||p[1]===selected)&&
+p[0].toLowerCase().includes(search)
+);
+
+document.getElementById("products").innerHTML=
+filtered.map(p=>`
+<div class="card">
+<div class="picture">${p[2]}</div>
+<h3>${p[0]}</h3>
+<p>${p[1]}</p>
+</div>`).join("");
+
+if(!filtered.length){
+document.getElementById("message").textContent=
+"No se encontraron productos";
+}
+}
+
+function shop(){
+selected="All";
+document.getElementById("search").value="";
+render();
+}
+
+function page(name){
+document.getElementById("categories").innerHTML="";
+document.getElementById("products").innerHTML="";
+document.getElementById("message").textContent=
+name+" — Vista de demostración";
+}
+
+render();
+</script>
+</body>
+</html>

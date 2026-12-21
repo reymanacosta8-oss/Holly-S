@@ -141,5 +141,222 @@ name+" — Vista de demostración";
 
 render();
 </script>
+  <style>
+.card {
+  cursor: pointer;
+}
+.demo-panel {
+  background: #101a2a;
+  border: 1px solid #008cff;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 15px 0;
+  color: white;
+}
+.demo-panel h2 {
+  color: #00baff;
+  font-family: 'Permanent Marker', Arial;
+}
+.demo-action {
+  background: #00baff;
+  color: #050913;
+  font-weight: bold;
+  width: 100%;
+  margin-top: 12px;
+  padding: 15px;
+  font-size: 16px;
+}
+.demo-item {
+  padding: 15px 0;
+  border-bottom: 1px solid #23557a;
+}
+.demo-price {
+  color: #00baff;
+  font-size: 20px;
+  font-weight: bold;
+}
+</style>
+
+<script>
+const demoPrices = [
+  9.99, 7.99, 1.99, 4.99, 5.99,
+  14.99, 3.99, 12.99, 10.99, 4.99
+];
+
+let demoBag = {};
+let demoOrders = [];
+
+try {
+  demoBag = JSON.parse(
+    localStorage.getItem('holyDemoBag')
+  ) || {};
+  demoOrders = JSON.parse(
+    localStorage.getItem('holyDemoOrders')
+  ) || [];
+} catch(e) {}
+
+function saveDemo(){
+  localStorage.setItem(
+    'holyDemoBag', JSON.stringify(demoBag)
+  );
+  localStorage.setItem(
+    'holyDemoOrders', JSON.stringify(demoOrders)
+  );
+}
+
+function money(n){
+  return '$' + n.toFixed(2);
+}
+
+const originalRender = render;
+
+render = function(){
+  originalRender();
+
+  document.querySelectorAll('.card').forEach(card=>{
+    const name = card.querySelector('h3').textContent;
+    const i = products.findIndex(p=>p[0]===name);
+    if(i<0) return;
+
+    card.insertAdjacentHTML('beforeend',
+      '<div class="demo-price">'+
+      money(demoPrices[i])+'</div>'
+    );
+
+    card.onclick = ()=>openProduct(i);
+  });
+};
+
+function showPanel(html){
+  document.getElementById('categories').innerHTML='';
+  document.getElementById('products').innerHTML='';
+  document.getElementById('message').innerHTML=
+    '<div class="demo-panel">'+html+'</div>';
+}
+
+function openProduct(i){
+  showPanel(`
+    <button onclick="shop()">← Shop</button>
+    <div class="picture">${products[i][2]}</div>
+    <h2>${products[i][0]}</h2>
+    <p>${products[i][1]}</p>
+    <div class="demo-price">
+      ${money(demoPrices[i])}
+    </div>
+    <p>Producto de demostración</p>
+    <label>Cantidad</label>
+    <input id="demoQty" type="number"
+      min="1" max="99" value="1">
+    <button class="demo-action"
+      onclick="addDemo(${i})">
+      ADD TO BAG
+    </button>
+  `);
+  window.scrollTo(0,0);
+}
+
+function addDemo(i){
+  const qty = Math.max(1,Math.min(99,
+    parseInt(document.getElementById('demoQty').value)||1
+  ));
+  demoBag[i]=(demoBag[i]||0)+qty;
+  saveDemo();
+  showBag();
+}
+
+function changeQty(i,n){
+  demoBag[i]=(demoBag[i]||0)+n;
+  if(demoBag[i]<=0) delete demoBag[i];
+  saveDemo();
+  showBag();
+}
+
+function demoTotal(){
+  return Object.keys(demoBag).reduce(
+    (sum,i)=>sum+demoPrices[i]*demoBag[i],0
+  );
+}
+
+function showBag(){
+  let html='<h2>MY BAG</h2>';
+
+  if(!Object.keys(demoBag).length){
+    html+='<p>Tu carrito está vacío.</p>';
+  }
+
+  Object.keys(demoBag).forEach(i=>{
+    html+=`
+      <div class="demo-item">
+        <h3>${products[i][2]} ${products[i][0]}</h3>
+        <p>${money(demoPrices[i]*demoBag[i])}</p>
+        <button onclick="changeQty(${i},-1)">−</button>
+        <strong> ${demoBag[i]} </strong>
+        <button onclick="changeQty(${i},1)">+</button>
+      </div>
+    `;
+  });
+
+  html+='<h2>Total: '+money(demoTotal())+'</h2>';
+
+  if(Object.keys(demoBag).length){
+    html+=`
+      <button class="demo-action"
+        onclick="demoCheckout()">
+        SIMULAR PEDIDO
+      </button>
+    `;
+  }
+
+  html+='<button class="demo-action" onclick="shop()">CONTINUE SHOPPING</button>';
+
+  showPanel(html);
+}
+
+function demoCheckout(){
+  if(!Object.keys(demoBag).length) return;
+
+  demoOrders.unshift({
+    id: Date.now(),
+    total: demoTotal(),
+    date: new Date().toLocaleString(),
+    items: {...demoBag}
+  });
+
+  demoBag={};
+  saveDemo();
+  showOrders();
+}
+
+function showOrders(){
+  let html='<h2>MY ORDERS</h2>';
+
+  if(!demoOrders.length){
+    html+='<p>No tienes pedidos de demostración.</p>';
+  }
+
+  demoOrders.forEach(o=>{
+    html+=`
+      <div class="demo-item">
+        <h3>Pedido #${o.id}</h3>
+        <p>${o.date}</p>
+        <p>Total: ${money(o.total)}</p>
+        <p>Simulación completada</p>
+      </div>
+    `;
+  });
+
+  showPanel(html);
+}
+
+const originalPage=page;
+
+page=function(name){
+  if(name==='Bag') showBag();
+  else if(name==='Orders') showOrders();
+  else originalPage(name);
+};
+
+render();
+</script>
 </body>
 </html>

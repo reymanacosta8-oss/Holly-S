@@ -261,7 +261,8 @@ function addDemo(i){
   ));
   demoBag[i]=(demoBag[i]||0)+qty;
   saveDemo();
-  showBag();
+  showPanel(`<h2>¡Producto añadido!</h2><p>Se agregó a tu carrito.</p><button class="demo-action" onclick="shop();window.scrollTo(0,0)">CONTINUE SHOPPING</button><button class="demo-action" onclick="showBag()">VIEW BAG</button>`);
+  document.getElementById('message').scrollIntoView();
 }
 
 function changeQty(i,n){

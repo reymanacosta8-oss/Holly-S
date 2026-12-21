@@ -211,6 +211,8 @@ function money(n){
 const originalRender = render;
 
 render = function(){
+  document.querySelector('header').hidden=false;
+  document.getElementById('search').hidden=false;
   originalRender();
 
   document.querySelectorAll('.card').forEach(card=>{
@@ -228,6 +230,8 @@ render = function(){
 };
 
 function showPanel(html){
+  document.querySelector('header').hidden=true;
+  document.getElementById('search').hidden=true;
   document.getElementById('categories').innerHTML='';
   document.getElementById('products').innerHTML='';
   document.getElementById('message').innerHTML=
@@ -235,6 +239,8 @@ function showPanel(html){
 }
 
 function openProduct(i){
+  document.querySelector('header').hidden=true;
+  document.getElementById('search').hidden=true;
   showPanel(`
     <button onclick="shop()">← Shop</button>
     <div class="picture">${products[i][2]}</div>
@@ -354,7 +360,7 @@ const originalPage=page;
 page=function(name){
   if(name==='Bag') showBag();
   else if(name==='Orders') showOrders();
-  else originalPage(name);
+  else { document.querySelector('header').hidden=true; document.getElementById('search').hidden=true; originalPage(name); }
 };
 
 render();

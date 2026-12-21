@@ -55,7 +55,7 @@ nav button{border:0;background:transparent;color:#00baff;padding:6px}
 <body>
 <header>
 <img class="logo" src="D6052B1B-1DA8-4F3F-9992-58208DB03274.png" alt="Holy Smokes">
-<div class="subtitle">MIAMI SPRINGS</div>
+<div class="subtitle">MIAMI SPRINGS</div><div id="customerGreeting" style="font:600 26px Teko,Arial;color:#00baff;text-align:center;margin:8px 0"></div>
 </header>
 
 <input id="search" placeholder="Buscar productos..." oninput="render()">
@@ -325,6 +325,7 @@ function demoCheckout(){
 
   demoOrders.unshift({
     id: Date.now(),
+    customerName: customerName,
     total: demoTotal(),
     date: new Date().toLocaleString(),
     items: {...demoBag}
@@ -346,7 +347,7 @@ function showOrders(){
     html+=`
       <div class="demo-item">
         <h3>Pedido #${o.id}</h3>
-        <p>${o.date}</p>
+        <p>Cliente: ${escapeCustomer(o.customerName||"Sin nombre")}</p><p>${o.date}</p>
         <p>Total: ${money(o.total)}</p>
         <p>Simulación completada</p>
       </div>
@@ -361,10 +362,10 @@ const originalPage=page;
 page=function(name){
   if(name==='Bag') showBag();
   else if(name==='Orders') showOrders();
-  else { document.querySelector('header').hidden=true; document.getElementById('search').hidden=true; originalPage(name); }
+  else if(name==='Account'){showPanel('<h2>MY ACCOUNT</h2><p>Cliente: '+escapeCustomer(customerName)+'</p><button class="demo-action" onclick="askCustomer()">CHANGE NAME</button>');} else { document.querySelector('header').hidden=true; document.getElementById('search').hidden=true; originalPage(name); }
 };
 
 render();
 </script>
-</body>
+<style>#customerGate{position:fixed;inset:0;z-index:9999;background:#050913ee;display:grid;place-items:center;padding:24px}#customerGate[hidden]{display:none}#customerGate form{width:100%;max-width:400px;background:#101a2a;border:1px solid #008cff;border-radius:20px;padding:24px}#customerGate input{box-sizing:border-box}</style><div id="customerGate" hidden><form id="customerForm"><h2>WELCOME TO HOLY SMOKES</h2><p>¿Cómo te llamas?</p><input id="customerInput" autocomplete="given-name" maxlength="60" required placeholder="Tu nombre"><button class="demo-action" type="submit">CONTINUE</button></form></div><script>let customerName='';try{customerName=localStorage.getItem('holyCustomerName')||''}catch(e){}function escapeCustomer(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function greetCustomer(){document.getElementById('customerGreeting').textContent='Hola, '+customerName}function askCustomer(){document.getElementById('customerGate').hidden=false;document.getElementById('customerInput').value=customerName;document.getElementById('customerInput').focus()}document.getElementById('customerForm').onsubmit=e=>{e.preventDefault();const n=document.getElementById('customerInput').value.trim();if(!n)return;customerName=n;try{localStorage.setItem('holyCustomerName',n)}catch(e){}greetCustomer();document.getElementById('customerGate').hidden=true;shop()};if(customerName)greetCustomer();else askCustomer();</script></body>
 </html>

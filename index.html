@@ -239,6 +239,7 @@ function showPanel(html){
     '<div class="demo-panel">'+html+'</div>';
 }
 
+function stepDemoQty(n){const q=document.getElementById('demoQty');q.value=String(Math.max(1,Math.min(99,Number(q.value)+n)));}
 function openProduct(i){
   document.querySelector('header').hidden=true;
   document.getElementById('search').hidden=true;
@@ -252,8 +253,7 @@ function openProduct(i){
     </div>
     <p>Producto de demostración</p>
     <label>Cantidad</label>
-    <input id="demoQty" type="number"
-      min="1" max="99" value="1">
+    <div style="display:flex;align-items:center;gap:12px;margin:12px 0"><button type="button" aria-label="Reducir cantidad" onclick="stepDemoQty(-1)" style="width:48px;height:48px;font-size:26px">−</button><output id="demoQty" style="min-width:48px;text-align:center;font-size:24px">1</output><button type="button" aria-label="Aumentar cantidad" onclick="stepDemoQty(1)" style="width:48px;height:48px;font-size:26px">+</button></div>
     <button class="demo-action"
       onclick="addDemo(${i})">
       ADD TO BAG

@@ -309,8 +309,8 @@ function showBag(){
   if(Object.keys(demoBag).length){
     html+=`
       <button class="demo-action"
-        onclick="demoCheckout()">
-        SIMULAR PEDIDO
+        onclick="paymentPreview()">
+        CHECKOUT
       </button>
     `;
   }
@@ -367,5 +367,7 @@ page=function(name){
 
 render();
 </script>
-<style>#customerGate{position:fixed;inset:0;z-index:9999;background:#050913ee;display:grid;place-items:center;padding:24px}#customerGate[hidden]{display:none}#customerGate form{width:100%;max-width:400px;background:#101a2a;border:1px solid #008cff;border-radius:20px;padding:24px}#customerGate input{box-sizing:border-box}</style><div id="customerGate" hidden><form id="customerForm"><h2>WELCOME TO HOLY SMOKES</h2><p>¿Cómo te llamas?</p><input id="customerInput" autocomplete="given-name" maxlength="60" required placeholder="Tu nombre"><button class="demo-action" type="submit">CONTINUE</button></form></div><script>let customerName='';try{customerName=localStorage.getItem('holyCustomerName')||''}catch(e){}function escapeCustomer(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function greetCustomer(){document.getElementById('customerGreeting').textContent='Hola, '+customerName}function askCustomer(){document.getElementById('customerGate').hidden=false;document.getElementById('customerInput').value=customerName;document.getElementById('customerInput').focus()}document.getElementById('customerForm').onsubmit=e=>{e.preventDefault();const n=document.getElementById('customerInput').value.trim();if(!n)return;customerName=n;try{localStorage.setItem('holyCustomerName',n)}catch(e){}greetCustomer();document.getElementById('customerGate').hidden=true;shop()};if(customerName)greetCustomer();else askCustomer();</script></body>
+<style>#customerGate{position:fixed;inset:0;z-index:9999;background:#050913ee;display:grid;place-items:center;padding:24px}#customerGate[hidden]{display:none}#customerGate form{width:100%;max-width:400px;background:#101a2a;border:1px solid #008cff;border-radius:20px;padding:24px}#customerGate input{box-sizing:border-box}</style><div id="customerGate" hidden><form id="customerForm"><h2>WELCOME TO HOLY SMOKES</h2><p>¿Cómo te llamas?</p><input id="customerInput" autocomplete="given-name" maxlength="60" required placeholder="Tu nombre"><button class="demo-action" type="submit">CONTINUE</button></form></div><script>let customerName='';try{customerName=localStorage.getItem('holyCustomerName')||''}catch(e){}function escapeCustomer(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function greetCustomer(){document.getElementById('customerGreeting').textContent='Hola, '+customerName}function askCustomer(){document.getElementById('customerGate').hidden=false;document.getElementById('customerInput').value=customerName;document.getElementById('customerInput').focus()}document.getElementById('customerForm').onsubmit=e=>{e.preventDefault();const n=document.getElementById('customerInput').value.trim();if(!n)return;customerName=n;try{localStorage.setItem('holyCustomerName',n)}catch(e){}greetCustomer();document.getElementById('customerGate').hidden=true;shop()};if(customerName)greetCustomer();else askCustomer();</script><script>
+function paymentPreview(){if(!Object.keys(demoBag).length)return;showPanel('<h2>CHECKOUT</h2><p>DEMO ONLY · No real orders or payments</p><p>Total: '+money(demoTotal())+'</p><div class="demo-item">Cash at pickup · Preview only</div><div class="demo-item">Pay in store · Preview only</div><div class="demo-item">Credit / Debit Card · Not available</div><div class="demo-item">Apple Pay / Google Pay · Not available</div><button class="demo-action" onclick="showBag()">BACK TO BAG</button>');}
+</script></body>
 </html>
